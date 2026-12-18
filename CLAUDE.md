@@ -6,7 +6,7 @@
 
 | 디렉터리 | 역할 |
 |---|---|
-| `M2M-mentoring-agent/` | AI 판단 로직 전부. 프롬프트·에이전트·임베딩·평가 |
+| `M2M-mentoring-agent/` | AI 판단 로직 전부. 프롬프트, 에이전트, 임베딩, 평가 |
 | `BE/` | FastAPI. 인증 / HTTP / SQL 상태 관리 **only** |
 | `FE/` | Next.js 16 + React 19 |
 
@@ -23,7 +23,7 @@ FastAPI → Agent 1 → Agent 2 → Agent 3 → 페르소나 답변 → Agent 4
 
 **에이전트 로직 수정**
 - Agent 1 질문 정제: `M2M-mentoring-agent/agents/question_refine_agent.py` (890줄)
-- Agent 2 검색·검증·분기: `agents/search_verify_agent.py` (1335줄, 가장 복잡)
+- Agent 2 검색, 검증, 분기: `agents/search_verify_agent.py` (1335줄, 가장 복잡)
 - Agent 3 멘토 매칭: `agents/mentor_match_agent.py` (547줄)
 - Agent 4 자산화: `agents/assetize.py` (497줄)
 - 페르소나 답변: `agents/mentor_persona_agent.py`
@@ -77,10 +77,10 @@ UI에서 "멘토 답변 대기"에 해당하는 상태는 `PERSONA_ANSWER_GENERA
 
 ## 현재 상태 (2026-08 기준)
 
-- **FE는 BE에 대부분 연결되어 있다.** `FE/src/shared/api/client.ts`의 `apiRequest()`가 `FE/src/app/api/backend/[...path]/route.ts`(BFF 프록시, 쿠키에 JWT 보관)를 통해 실제 FastAPI를 호출한다. 로그인/회원가입, 상담 챗 전체 플로우, Q&A 게시판, 마이페이지, 사이드바(사용자 이름·최근 대화)까지 연결 완료.
-- 아직 연결 안 된 화면: `mentors`/`mentors/[mentorId]`(멘토 카탈로그·상세), `answers/[answerId]`(답변 단건 조회), `forgot-password`(비밀번호 재설정), Q&A 스크랩, 프로필 이미지 업로드 — **전부 BE에 해당 엔드포인트 자체가 없어서** 못 붙인 것이지 FE가 안 붙인 게 아니다.
-- 미구현 BE 엔드포인트: 비밀번호 찾기·재설정, Q&A 스크랩, 이름 변경(`MenteeProfileUpdateRequest`에 `name` 없음), 업로드 파일 삭제, 멘토 카탈로그/상세 조회, 답변 단건 조회.
-- 페르소나 멘토는 세션 단위 Top-3 추천(`/consultations/{id}/persona-recommendations`)만 있다. 사용자가 전체 목록을 둘러보고 직접 검색·선택하는 카탈로그 엔드포인트는 없다.
+- **FE는 BE에 대부분 연결되어 있다.** `FE/src/shared/api/client.ts`의 `apiRequest()`가 `FE/src/app/api/backend/[...path]/route.ts`(BFF 프록시, 쿠키에 JWT 보관)를 통해 실제 FastAPI를 호출한다. 로그인/회원가입, 상담 챗 전체 플로우, Q&A 게시판, 마이페이지, 사이드바(사용자 이름, 최근 대화)까지 연결 완료.
+- 아직 연결 안 된 화면: `mentors`/`mentors/[mentorId]`(멘토 카탈로그, 상세), `answers/[answerId]`(답변 단건 조회), `forgot-password`(비밀번호 재설정), Q&A 스크랩, 프로필 이미지 업로드 — **전부 BE에 해당 엔드포인트 자체가 없어서** 못 붙인 것이지 FE가 안 붙인 게 아니다.
+- 미구현 BE 엔드포인트: 비밀번호 찾기, 재설정, Q&A 스크랩, 이름 변경(`MenteeProfileUpdateRequest`에 `name` 없음), 업로드 파일 삭제, 멘토 카탈로그/상세 조회, 답변 단건 조회.
+- 페르소나 멘토는 세션 단위 Top-3 추천(`/consultations/{id}/persona-recommendations`)만 있다. 사용자가 전체 목록을 둘러보고 직접 검색, 선택하는 카탈로그 엔드포인트는 없다.
 
 ## 함정
 
@@ -89,4 +89,4 @@ UI에서 "멘토 답변 대기"에 해당하는 상태는 `PERSONA_ANSWER_GENERA
 - Agent 2 검색 임계값(`SIM_THRESHOLD`, `agents/search_verify_agent.py:452`)은 0.55로 꽤 엄격하다. 180건이 있어도 domain_tags에 없는 니치한 도메인 질문(예: 공공사업개발, 사회학 계열)은 유사도가 안 나와서 `no_similar_answers`로 정상적으로 멘토 매칭행 처리된다 — 데이터 부족 버그가 아님.
 - `BE/README.md`의 실행 경로(`D:\ai rookie\...`)는 오래된 값이다.
 - BE README가 참조하는 `../docs/` API 명세서는 레포에 없다. 명세가 필요하면 사용자에게 요청할 것.
-- 루트의 `제목 없음 *.csv`는 `example_data.csv`의 사본으로 보인다.
+- `M2M-mentoring-agent/data/raw/itda_qa_notion_export.csv`는 `example_data.csv`의 원본 내보내기 사본이다.

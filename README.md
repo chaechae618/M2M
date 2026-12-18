@@ -1,130 +1,183 @@
-# M2M
+M2M (Mentor to Mentee)
+======================
 
-> 막연한 커리어 고민을 구체적인 질문으로 바꾸고, AI 답변과 적합한 멘토 탐색을 돕는 웹서비스
+M2M turns a vague career worry into a question that can actually be answered, decides whether existing mentor knowledge is enough to answer it, and connects the user to a fitting AI mentor persona when it is not. Answers are stored, with consent, as reusable knowledge for the next user. It runs as a full web service: a Next.js front end, a FastAPI back end, and a four-agent pipeline in `M2M-mentoring-agent/`.
 
-M2M은 사용자의 고민을 대화를 통해 정제하고, 기존 커리어 지식으로 답할 수 있는지
-판단한 뒤 필요한 경우 사용자가 직접 AI 멘토 페르소나를 선택하도록 돕습니다. 멘토
-답변은 동의를 거쳐 Q&A 지식 자산으로 축적할 수 있도록 설계되어 있습니다.
+The routing agent, which decides between "answer now" and "this needs a mentor", reaches **92.5 % accuracy on a held-out set of 80 questions with zero wrong direct answers**, up from 60.0 % for the first version. The project won the **Excellence Award at the 2026 AI Value Creation Club Demo Day**.
 
-## 프로젝트 구조
+| | |
+| --- | --- |
+| Context | Prometheus AI club, team of five, March to August 2026 |
+| My role | Agent architecture (question refinement, mentor persona agent), prompt and persona design, front-end pages and their back-end wiring |
+| Stack | Python, OpenAI GPT-4o and GPT-4.1-mini, text-embedding-3-small, FastAPI, SQLAlchemy, Next.js 16, TypeScript, Tailwind CSS |
+| Result | End-to-end web service, Demo Day Excellence Award |
 
-```text
-M2M/
-├── FE/                    # Next.js 16, TypeScript, Tailwind CSS
-├── BE/                    # FastAPI, SQLAlchemy
-├── M2M-mentoring-agent/   # 질문 정제·검색·멘토 추천·답변 Agent
-└── data_db/               # 멘토 및 커리어 데이터
-```
+Why this project
+----------------
 
-## 준비 사항
+Hiring in Korea has moved from large open recruitment to rolling, role-based hiring. Applicants are now expected to know what a specific job involves and how to prepare for it, and that knowledge mostly lives with people already in the job. Whether a student can reach those people depends on their personal network. A 2021 JobKorea survey found that 46.9 % of university students had not decided on a career path, and a lack of job information was one of the main reasons.
 
-- Node.js 20 이상
-- npm
-- Conda
-- Python 3.11
-- OpenAI API 키 (실제 Agent 연동 시에만 필요)
+Mentoring platforms exist, but they fail in two places. Students arrive with questions like "I don't know if this job suits me", which no mentor can answer well. And every question goes to a mentor, so mentors spend time on things a good article could answer, while the same questions come back every year.
 
-## 최초 설치
+Our first idea was a chatbot that answers career questions directly. It produced fluent, generic advice, because the input itself was too vague to answer. That changed the problem statement. The hard part is not **generating a good answer**. It is **turning a vague worry into an answerable question and deciding what kind of help it needs**.
 
-저장소 루트에서 아래 명령을 실행합니다.
+Design decisions
+----------------
 
-### 1. 백엔드 환경
+| Decision | Alternative we rejected | Why |
+| --- | --- | --- |
+| Four judgment agents (refine, verify and route, match, assetize) | One LLM call that answers everything | In 50 real mentoring Q&As, a single question often mixed information seeking, a personal judgment and a request for document feedback. One call cannot decide separately whether the question is clear, whether stored answers suffice, which mentor fits and whether the answer can be reused |
+| Agents pass structured JSON to each other | Free-text hand-off | Agent 2 reads Agent 1's `search_strategy_hint` and Agent 3 reads `current_bottleneck` directly in code. Every intermediate result is stored, so an error can be traced to one stage |
+| The LLM scores meaning; code computes thresholds and branches | Let the LLM pick the route | Thresholds can then be tuned and tested offline with a grid search. A prompt cannot |
+| Three outcomes: direct answer, partial answer plus mentor suggestion, mentor | Always answer | A wrong direct answer to a personal career question is the costly error. The router is judged first on never producing one |
+| Hard cases handled by rules in code | Leave them to the prompt | Document feedback requests go straight to a mentor, trend questions raise the recency weight, and personal data is replaced by a scrubbed `safe_context`. These must never depend on the model's mood |
+| Mentor personas answer in their own voice | One generic assistant voice | The same question deserves different answers from a career switcher and a ten-year veteran. Personas make that difference visible and let the user choose |
+| Answers become assets after two-sided consent | Discard 1:1 answers | Every stored answer lets Agent 2 answer the next similar question directly, so mentors increasingly see only questions that need personal context |
 
-```bash
-conda create -n m2m-be python=3.11 -y
-conda run -n m2m-be pip install -r BE/requirements.txt
-cp BE/.env.example BE/.env
-```
+The step-by-step record of what was tried and what failed is in [docs/JOURNEY.md](docs/JOURNEY.md).
 
-`BE/.env`에서 최소한 다음 값을 설정합니다.
-
-```dotenv
-OPENAI_API_KEY=your-openai-api-key
-JWT_SECRET_KEY=replace-with-a-random-secret-at-least-32-characters
-```
-
-기본값인 `MENTORING_AGENT_MODE=auto`에서는 API 키가 없으면 비용 없는 데모 Agent로
-상담 전체 흐름을 확인할 수 있습니다. 실제 Agent만 사용하려면 `live`, 항상 데모
-데이터를 사용하려면 `demo`로 설정합니다.
-
-### 2. 프론트엔드 환경
-
-```bash
-cd FE
-npm install
-cp .env.example .env.local
-cd ..
-```
-
-기본 백엔드 주소는 `http://127.0.0.1:8000`입니다. 다른 주소를 사용할 때는
-`FE/.env.local`의 `BACKEND_URL`을 변경합니다.
-
-## 실행
-
-터미널 두 개를 열어 백엔드와 프론트엔드를 각각 실행합니다.
-
-터미널 1, 저장소 루트:
-
-```bash
-cd BE
-conda run --no-capture-output -n m2m-be python -m uvicorn app.main:app --reload
-```
-
-터미널 2, 저장소 루트:
-
-```bash
-cd FE
-npm run dev
-```
-
-실행 후 접속 주소:
-
-- 웹서비스: http://localhost:3000
-- 백엔드 상태: http://localhost:8000/health
-- API 문서: http://localhost:8000/docs
-
-## 현재 연동 범위
-
-- 이메일 기반 멘티 회원가입·로그인·로그아웃
-- HttpOnly 쿠키 기반 인증과 액세스 토큰 자동 갱신
-- 이름, 현재 상태, 관심 분야 수정
-- 이력서 PDF/DOCX와 포트폴리오 PDF/PPTX 업로드
-- Q&A 목록·검색·상세·댓글 작성
-- 상담 생성, 질문 정제·수정·확정, AI 멘토 선택과 답변 조회
-
-멘토 회원가입 탭은 디자인에만 남겨두고 비활성화했습니다. Q&A 스크랩과 프로필
-이미지 수정은 관련 API가 추가된 뒤 연결할 예정입니다.
-
-## 검증
-
-백엔드:
-
-```bash
-cd BE
-conda run -n m2m-be pytest -q
-conda run -n m2m-be ruff check app tests
-```
-
-프론트엔드:
-
-```bash
-cd FE
-npm run lint
-npm run build
-```
-
-## 핵심 흐름
+How it works
+------------
 
 ```mermaid
 flowchart TD
-    A[사용자 고민 입력] --> B[대화를 통한 질문 정제]
-    B --> C{기존 지식으로 답변 가능한가?}
-    C -->|가능| D[AI 답변 제공]
-    C -->|멘토 필요| E[AI 멘토 후보 추천]
-    E --> F[사용자가 멘토 직접 선택]
-    F --> G[선택한 멘토 관점의 답변]
-    G --> H[동의 기반 Q&A 자산화]
+    A[User describes a worry] --> B[Agent 1: multi-turn profiling and question refinement]
+    B --> C{Agent 2: can stored answers or general knowledge answer it?}
+    C -->|Yes| D[Direct AI answer]
+    C -->|Partly| E[Partial answer plus mentor suggestion]
+    C -->|No| F[Agent 3: recommend top 3 mentor personas]
+    E --> F
+    F --> G[User picks a mentor]
+    G --> H[Persona answer from that mentor's experience]
+    H --> I[Agent 4: consent and quality check, store as asset]
+    I -.reused by.-> C
 ```
 
-세부 구현과 환경변수는 [FE/README.md](FE/README.md)와
-[BE/README.md](BE/README.md)를 참고하세요.
+1. **Agent 1, question refinement.** A multi-turn conversation collects five things: current situation, target job, experience, constraints and what the user wants to know. It moves on only when a weighted sufficiency score reaches 0.75, so a vague "what I want to know" blocks refinement even when every other field is filled. The output is not one sentence: it splits compound questions, labels the bottleneck with one of nine labels derived from 50 real Q&As, raises risk flags and writes search and matching hints. A second prompt checks the refinement against 13 criteria before it is accepted.
+2. **Agent 2, retrieve, verify and route.** It picks a `search_first` or `mentor_first` strategy, retrieves the top five stored answers by embedding, and scores each on relevance, evidence sufficiency, recency, situation fit and privacy safety. Code combines the scores and routes. A separate gate lets the agent answer general career questions from general knowledge when nothing similar is stored, but only for safe, non-personal questions.
+3. **Agent 3, mentor matching.** It combines three embedding channels (profile, career transitions, past answers), adds bonuses for matching domain, bottleneck and transition experience, relaxes its threshold and retries when fewer than three good candidates appear, and asks the LLM to pick the final three with a reason for each.
+4. **Agent 4, assetization.** After both sides consent, it judges personal context, information density, recency and confidentiality in four independent calls, records a structured reason when it rejects, and stores accepted answers with an embedding and tags.
+
+Agent details, prompts and data are documented in [M2M-mentoring-agent/README.md](M2M-mentoring-agent/README.md).
+
+Installation and usage
+----------------------
+
+Requirements: Node.js 20+, npm, Conda, Python 3.11. An OpenAI API key is needed only for the live agents.
+
+**Back end**
+
+    conda create -n m2m-be python=3.11 -y
+    conda run -n m2m-be pip install -r BE/requirements.txt
+    cp BE/.env.example BE/.env        # set OPENAI_API_KEY and JWT_SECRET_KEY
+
+With the default `MENTORING_AGENT_MODE=auto`, the service falls back to a free demo agent when no API key is set, so the whole consultation flow can be tried without cost. Use `live` to require the real agents or `demo` to always use demo data.
+
+**Front end**
+
+    cd FE
+    npm install
+    cp .env.example .env.local        # BACKEND_URL defaults to http://127.0.0.1:8000
+
+**Run** in two terminals:
+
+    cd BE && conda run --no-capture-output -n m2m-be python -m uvicorn app.main:app --reload
+    cd FE && npm run dev
+
+The web service is at http://localhost:3000, the API docs at http://localhost:8000/docs.
+
+**Agents only**
+
+    cd M2M-mentoring-agent
+    pip install -r requirements.txt
+    python main.py                    # full flow in the terminal
+    python eval/eval_runner.py        # Agent 1 against the 12 gold cases
+
+**Checks**
+
+    cd BE && conda run -n m2m-be pytest -q && conda run -n m2m-be ruff check app tests
+    cd FE && npm run lint && npm run build
+
+Evaluation
+----------
+
+Each agent makes a different kind of decision, so each was evaluated against its own failure mode rather than with one end-to-end score.
+
+### Agent 1: does refinement preserve what the user meant?
+
+Twelve hard cases (compound questions, job switches, trend questions, document feedback requests, "can I make it" questions) were picked from 50 real Q&As and annotated by hand. `eval/eval_runner.py` compares the agent's structured output with the gold annotation.
+
+| Field | Weight | Score | Scoring |
+| --- | --- | --- | --- |
+| `privacy_safe` | 5 % | **1.00** | PII pattern match |
+| `hard_case_flags` | 20 % | **0.92** | Flag agreement |
+| `routing` | 15 % | 0.64 | Exact match |
+| `refined_question` | 5 % | 0.58 | GPT-4o-mini judge |
+| `current_bottleneck` | 20 % | 0.42 | Exact match |
+| `question_units` | 25 % | 0.29 | Keyword overlap |
+| `taxonomy_tags` | 10 % | 0.26 | Tag recall |
+| **Weighted total** | | **0.54** | |
+
+Safety-critical outputs (privacy, risk flags) are reliable. Splitting compound questions and choosing between similar bottleneck labels are not. That result changed the architecture: Agents 2 and 3 re-judge the question themselves instead of trusting Agent 1's labels as ground truth.
+
+### Agent 2: does it answer only when it is safe to?
+
+The primary metric is **wrong direct answers**, which must stay at zero. Within that constraint, the goal is to answer as many answerable questions directly as possible, because sending everything to a mentor is safe but useless.
+
+On 185 real Q&A cases from the mentoring platform:
+
+| Version | Accuracy | Wrong direct answers | Routed to a mentor |
+| --- | --- | --- | --- |
+| First verifier | 24.9 % | 0 | 140 of 185 (gold: 11) |
+| Strategy-aware verify prompt | Stopped | 1 | Reverted |
+| General-direct LLM gate (production) | 44.3 % | 0 | 109 of 185 |
+
+Threshold tuning then moved to a labelled set built from the same platform, split into 320 validation and 80 held-out questions, half answerable directly and half needing a mentor. Thresholds were chosen by grid search on validation only.
+
+| Version | Validation (320) | Held-out (80) | Held-out direct recall | Held-out wrong direct |
+| --- | --- | --- | --- | --- |
+| Old baseline, no general-direct gate | 65.0 % | 60.0 % | 20 % | 0 |
+| General-direct gate, default thresholds | 89.1 % | 90.0 % | 80 % | 0 |
+| **Grid-searched thresholds (shipped)** | **93.1 %** | **92.5 %** | **85 %** | **0** |
+
+Mentor-needed recall stayed at 100 % on the held-out set: no question that needed a person was answered by the AI. The remaining errors are all in the safe direction (over-routing), mostly questions answerable from the stored asset database (recall 70 %) rather than from general knowledge (100 %). Reports are in `M2M-mentoring-agent/eval/`.
+
+### Agents 3 and 4
+
+Matching and assetization quality depend on how many real mentors and answers the database holds. With 50 personas and 50 seeded answers, a quantitative score would mostly measure database coverage, not the agent. These agents were validated on design rules and case walkthroughs, and quantitative evaluation is planned once real usage data exists.
+
+### Limitations
+
+- The 320 and 80 question sets are built from one mentoring platform's Q&As plus generated general questions, and the general-direct questions are the easy half.
+- Mentors are AI personas built from real answer patterns, not live mentors.
+- Agent 1's weakest field, compound-question splitting (0.29), still affects retrieval for multi-part questions.
+
+What came next
+--------------
+
+**Product.** The agent pipeline, first a terminal prototype, became a web service: FastAPI wraps the agents behind an adapter, and Next.js provides sign-up, profile and résumé upload, a Q&A board and the consultation chat with mentor selection. It was presented at the Demo Day and won the Excellence Award.
+
+**Roadmap.**
+
+1. Replace the general-direct heuristic candidates with a small trained classifier, using the 320 labelled questions as training data.
+2. Improve compound-question splitting in Agent 1, the lowest-scoring field, and measure its effect on Agent 2 retrieval.
+3. Once real mentors answer, evaluate Agent 3 by whether users accept the recommended mentor and whether Agent 4's stored answers raise Agent 2's direct-answer rate over time.
+4. Extend the user base beyond students to career switchers and people returning to work, where the information gap is wider.
+
+Repository layout
+-----------------
+
+| Path | Contents |
+| --- | --- |
+| `M2M-mentoring-agent/agents/` | The four agents plus the mentor persona agent |
+| `M2M-mentoring-agent/eval/` | Gold sets, evaluation scripts, grid search, calibration and method comparison reports |
+| `M2M-mentoring-agent/data/` | Persona generation, real-case seeding, the 50-case analysis guidelines |
+| `BE/` | FastAPI back end: auth, sessions, uploads, agent adapter |
+| `FE/` | Next.js front end |
+| `docs/` | API specification, ERD, [JOURNEY.md](docs/JOURNEY.md) |
+| `overview.md` | Original proposal (English) |
+
+What I learned
+--------------
+
+In an LLM service, the quality of the answer depends less on the model than on what happens before it: how the user's problem is structured, and which decision is made by the model and which by code. Measuring the router by "wrong direct answers first" also taught me that a safe system and a useful system are different targets, and that the second one only improves once the first is pinned down as a constraint.

@@ -37,7 +37,7 @@ Mentu-Men converts a user's vague career concerns into concrete questions, and p
 | ① Vague job-search preparation | "I don't know what I need to prepare." |
 | ② Off-target questions | Approaching a professional without direction |
 | ③ Inefficient conversation | Failing to get the information wanted |
-| ④ Failed information search | Repeated searching · trial and error |
+| ④ Failed information search | Repeated searching, trial and error |
 
 **Our Service — The Flow Mentu-Men Creates**
 
@@ -46,7 +46,7 @@ Mentu-Men converts a user's vague career concerns into concrete questions, and p
 | ① Vague job-search preparation | "I don't know what I need to prepare." (same starting point) |
 | ② AI-driven question refinement | Pinpointing exactly what the user wants to know |
 | ③ Efficient question delivery | Gatekeeper decision routes to a direct answer or a mentor connection |
-| ④ Accurate answer delivery | Immediate information provided · appropriate mentor connected |
+| ④ Accurate answer delivery | Immediate information provided, appropriate mentor connected |
 
 The key point is that while the user's **starting point (vagueness) is the same**, from that point on AI steps in to refine the question and guide the user down the optimal path (an AI answer vs. a mentor connection).
 

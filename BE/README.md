@@ -1,20 +1,20 @@
 # M2M Backend
 
-M2M API 명세서 v1.1의 멘티 전용 로그인·AI 멘토 페르소나 구조를 구현하는 FastAPI 백엔드다.
+M2M API 명세서 v1.1의 멘티 전용 로그인, AI 멘토 페르소나 구조를 구현하는 FastAPI 백엔드다.
 
 ## 현재 구현 범위
 
 - FastAPI 애플리케이션과 `/health`, `/ready` 상태 확인
-- 공통 성공·오류 응답
+- 공통 성공, 오류 응답
 - SQLAlchemy DB 연결
-- 멘티 회원가입·로그인·토큰 갱신·로그아웃·내 계정 조회
-- 멘티 프로필·경험 CRUD와 이력서·포트폴리오 업로드
-- 기존 `M2M-mentoring-agent`의 Agent 1 추가 질문·질문 정제 호출
-- 기존 Agent 2의 자산 검색과 `llm_direct`·`mentor_needed` 라우팅 호출
+- 멘티 회원가입, 로그인, 토큰 갱신, 로그아웃, 내 계정 조회
+- 멘티 프로필, 경험 CRUD와 이력서, 포트폴리오 업로드
+- 기존 `M2M-mentoring-agent`의 Agent 1 추가 질문, 질문 정제 호출
+- 기존 Agent 2의 자산 검색과 `llm_direct`, `mentor_needed` 라우팅 호출
 - 기존 Agent 3와 250명 멘토 DB를 이용한 Top 3 추천
 - 선택된 AI 멘토 페르소나 답변 Agent 호출
-- 만족도, 재사용 동의·철회와 기존 Agent 4 자산화 호출
-- 로그인 멘티 전용 Q&A 게시글·이미지·댓글 CRUD
+- 만족도, 재사용 동의, 철회와 기존 Agent 4 자산화 호출
+- 로그인 멘티 전용 Q&A 게시글, 이미지, 댓글 CRUD
 - 인프로세스 백그라운드 작업과 작업 상태 조회
 
 ## 실행
@@ -52,7 +52,7 @@ http://localhost:8000/docs
 
 ## DB
 
-로컬 기본값은 SQLite다. 공유 개발·운영 환경에서는 `.env`의 `DATABASE_URL`을 PostgreSQL로 변경한다.
+로컬 기본값은 SQLite다. 공유 개발, 운영 환경에서는 `.env`의 `DATABASE_URL`을 PostgreSQL로 변경한다.
 
 ```text
 postgresql+psycopg://m2m:m2m@localhost:5432/m2m
@@ -64,7 +64,7 @@ postgresql+psycopg://m2m:m2m@localhost:5432/m2m
 
 핵심 판단과 프롬프트는 `../M2M-mentoring-agent`에만 둔다. FastAPI는
 `app/services/mentoring_agent_adapter.py`를 통해 기존 Agent를 호출하고,
-인증·HTTP 요청/응답·SQL 작업 상태만 관리한다.
+인증, HTTP 요청/응답, SQL 작업 상태만 관리한다.
 
 ```text
 FastAPI → Agent 1 → Agent 2 → Agent 3 → 페르소나 답변 → Agent 4
