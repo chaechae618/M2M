@@ -22,44 +22,44 @@
 
 ### 1.1 포함 기능
 
-- 멘티 회원가입·로그인
-- 멘티 프로필·경험 관리
+- 멘티 회원가입, 로그인
+- 멘티 프로필, 경험 관리
 - AI 멀티턴 상담
 - 정제 질문 확인 및 수정
 - AI 답변 또는 멘토 연결 분기
 - 지난 상담 목록 및 상세 조회
-- 멘토 Top 3 추천·선택
+- 멘토 Top 3 추천, 선택
 - 멘토 질문함 및 답변 작성
 - LLM을 통한 멘토 답변 정제 후 멘티 전달
 - 답변 만족도 평가
 - 답변 재사용 동의
-- Q&A 목록·검색·상세·작성·댓글
+- Q&A 목록, 검색, 상세, 작성, 댓글
 
 ### 1.2 사용자와 권한
 
 | 역할 | 공개 가입 | 인증 | 주요 권한 |
 | --- | --- | --- | --- |
-| 멘티 `mentee` | 가능 | 이메일·비밀번호 로그인 | 상담, 멘토 선택, 답변 조회, 평가, Q&A |
+| 멘티 `mentee` | 가능 | 이메일, 비밀번호 로그인 | 상담, 멘토 선택, 답변 조회, 평가, Q&A |
 | 멘토 `mentor` | 불가능 | 관리자가 발급한 계정으로 로그인 | 배정 질문 조회, 답변 작성, 재사용 동의 |
-| 관리자 `admin` | 불가능 | 내부 계정 | 멘토 등록·계정 발급·활성 상태 관리 |
+| 관리자 `admin` | 불가능 | 내부 계정 | 멘토 등록, 계정 발급, 활성 상태 관리 |
 
 > 멘토 공개 회원가입 API는 제공하지 않는다. 멘토 질문함을 사용하려면 관리자가 멘토 정보와 로그인 계정을 사전에 생성해야 한다.
 
 ### 1.3 핵심 사용자 흐름
 
 ```text
-멘티 회원가입·로그인
+멘티 회원가입, 로그인
   → 자유 질문 입력
   → AI 추가 질문 및 멘티 답변 반복
   → AI가 정제 질문 생성
   → 멘티가 정제 질문 확인 또는 수정
-  → 검색·검증·자기평가 실행
+  → 검색, 검증, 자기평가 실행
      ├─ 근거가 충분함: AI 답변 전달
      └─ 멘토가 필요함: 멘토 Top 3 추천
           → 멘티가 멘토 1명 선택
           → 멘토 질문함에 정제 질문 전달
           → 멘토 답변 작성
-          → LLM이 개인정보 제거·구조화·가독성 보정
+          → LLM이 개인정보 제거, 구조화, 가독성 보정
           → 최종 답변을 멘티에게 전달
           → 만족도 및 재사용 동의 수집
 ```
@@ -70,7 +70,7 @@
 | --- | --- | --- |
 | `collecting_context` | AI가 추가 정보를 수집하는 중 | `awaiting_confirmation` |
 | `awaiting_confirmation` | 정제 질문에 대한 멘티 확인 대기 | `collecting_context`, `analyzing` |
-| `analyzing` | 검색·검증·자기평가 실행 중 | `ai_answered`, `mentor_recommended`, `failed` |
+| `analyzing` | 검색, 검증, 자기평가 실행 중 | `ai_answered`, `mentor_recommended`, `failed` |
 | `ai_answered` | AI 답변 제공 완료 | `completed` |
 | `mentor_recommended` | 멘토 Top 3 추천 완료 | `mentor_selected` |
 | `mentor_selected` | 멘티가 멘토를 선택함 | `waiting_mentor_answer` |
@@ -185,7 +185,7 @@ Content-Type: multipart/form-data
 
 ### 2.7 AI 작업 처리 방식
 
-검색·LLM·멘토 답변 정제처럼 오래 걸릴 수 있는 처리는 `202 Accepted`를 반환한다.
+검색, LLM, 멘토 답변 정제처럼 오래 걸릴 수 있는 처리는 `202 Accepted`를 반환한다.
 
 ```json
 {
@@ -198,7 +198,7 @@ Content-Type: multipart/form-data
 }
 ```
 
-프론트엔드는 1~2초 간격으로 작업 상태 API를 조회한다. 동일 작업에 대한 중복 실행을 막기 위해 생성·확정·분석 요청에서 `Idempotency-Key` 헤더 사용을 권장한다.
+프론트엔드는 1~2초 간격으로 작업 상태 API를 조회한다. 동일 작업에 대한 중복 실행을 막기 위해 생성, 확정, 분석 요청에서 `Idempotency-Key` 헤더 사용을 권장한다.
 
 ---
 
@@ -209,25 +209,25 @@ Content-Type: multipart/form-data
 | Method | Endpoint | 인증 | 설명 |
 | --- | --- | --- | --- |
 | POST | `/auth/signup` | 없음 | 멘티 회원가입 |
-| POST | `/auth/login` | 없음 | 멘티·멘토 로그인 |
+| POST | `/auth/login` | 없음 | 멘티, 멘토 로그인 |
 | POST | `/auth/refresh` | Refresh Token | Access Token 갱신 |
 | POST | `/auth/logout` | 필요 | 로그아웃 |
 | GET | `/auth/me` | 필요 | 현재 사용자 조회 |
 
-### 3.2 멘티 프로필·경험
+### 3.2 멘티 프로필, 경험
 
 | Method | Endpoint | 인증 | 설명 |
 | --- | --- | --- | --- |
 | GET | `/mentees/me` | 멘티 | 내 프로필 조회 |
 | PATCH | `/mentees/me` | 멘티 | 내 프로필 수정 |
-| POST | `/mentees/me/resume` | 멘티 | 이력서·경력기술서 업로드 |
+| POST | `/mentees/me/resume` | 멘티 | 이력서, 경력기술서 업로드 |
 | POST | `/mentees/me/portfolio` | 멘티 | 포트폴리오 파일 업로드 |
 | GET | `/mentees/me/experiences` | 멘티 | 경험 목록 조회 |
 | POST | `/mentees/me/experiences` | 멘티 | 경험 등록 |
 | PATCH | `/mentees/me/experiences/{experienceId}` | 멘티 | 경험 수정 |
 | DELETE | `/mentees/me/experiences/{experienceId}` | 멘티 | 경험 삭제 |
 
-### 3.3 AI 상담·지난 상담
+### 3.3 AI 상담, 지난 상담
 
 | Method | Endpoint | 인증 | 설명 |
 | --- | --- | --- | --- |
@@ -236,19 +236,19 @@ Content-Type: multipart/form-data
 | GET | `/consultations/{sessionId}` | 멘티 | 상담 상세 |
 | POST | `/consultations/{sessionId}/messages` | 멘티 | 멀티턴 메시지 전송 |
 | PATCH | `/consultations/{sessionId}/refined-question` | 멘티 | 정제 질문 직접 수정 |
-| POST | `/consultations/{sessionId}/confirm` | 멘티 | 정제 질문 확정·분석 시작 |
+| POST | `/consultations/{sessionId}/confirm` | 멘티 | 정제 질문 확정, 분석 시작 |
 | GET | `/consultations/{sessionId}/result` | 멘티 | AI 분석 결과 조회 |
 | POST | `/consultations/{sessionId}/complete` | 멘티 | 상담 완료 |
 | DELETE | `/consultations/{sessionId}` | 멘티 | 진행 중 상담 취소 |
 
-### 3.4 멘토 추천·선택
+### 3.4 멘토 추천, 선택
 
 | Method | Endpoint | 인증 | 설명 |
 | --- | --- | --- | --- |
 | GET | `/consultations/{sessionId}/mentor-recommendations` | 멘티 | 멘토 Top 3 조회 |
 | POST | `/consultations/{sessionId}/mentor-selection` | 멘티 | 멘토 선택 및 질문 전달 |
 
-### 3.5 멘토 질문함·답변
+### 3.5 멘토 질문함, 답변
 
 | Method | Endpoint | 인증 | 설명 |
 | --- | --- | --- | --- |
@@ -259,7 +259,7 @@ Content-Type: multipart/form-data
 | POST | `/mentor/questions/{assignmentId}/answers` | 멘토 | 답변 제출 |
 | GET | `/mentor/questions/{assignmentId}/answers/{answerId}` | 멘토 | 제출 답변 상태 조회 |
 
-### 3.6 평가·재사용 동의
+### 3.6 평가, 재사용 동의
 
 | Method | Endpoint | 인증 | 설명 |
 | --- | --- | --- | --- |
@@ -271,9 +271,9 @@ Content-Type: multipart/form-data
 
 | Method | Endpoint | 인증 | 설명 |
 | --- | --- | --- | --- |
-| GET | `/qna/posts` | 선택 | Q&A 목록·검색 |
+| GET | `/qna/posts` | 선택 | Q&A 목록, 검색 |
 | POST | `/qna/posts` | 멘티 | Q&A 글 작성 |
-| GET | `/qna/posts/{postId}` | 선택 | Q&A 상세·댓글·연관 글 |
+| GET | `/qna/posts/{postId}` | 선택 | Q&A 상세, 댓글, 연관 글 |
 | PATCH | `/qna/posts/{postId}` | 작성자 | Q&A 글 수정 |
 | DELETE | `/qna/posts/{postId}` | 작성자 | Q&A 글 삭제 |
 | POST | `/qna/images` | 로그인 | Q&A 이미지 업로드 |
@@ -285,9 +285,9 @@ Content-Type: multipart/form-data
 
 | Method | Endpoint | 인증 | 설명 |
 | --- | --- | --- | --- |
-| GET | `/admin/mentors` | 관리자 | 멘토 목록·상태 조회 |
-| POST | `/admin/mentors` | 관리자 | 멘토 프로필·로그인 계정 생성 |
-| PATCH | `/admin/mentors/{mentorId}` | 관리자 | 멘토 정보·활성 상태 수정 |
+| GET | `/admin/mentors` | 관리자 | 멘토 목록, 상태 조회 |
+| POST | `/admin/mentors` | 관리자 | 멘토 프로필, 로그인 계정 생성 |
+| PATCH | `/admin/mentors/{mentorId}` | 관리자 | 멘토 정보, 활성 상태 수정 |
 | POST | `/admin/mentors/{mentorId}/invite` | 관리자 | 최초 로그인 초대 재발송 |
 
 ### 3.9 공통 작업
@@ -436,7 +436,7 @@ Content-Type: multipart/form-data
 
 ---
 
-## 5. 멘티 프로필·경험 API
+## 5. 멘티 프로필, 경험 API
 
 ### 5.1 내 프로필 조회
 
@@ -495,7 +495,7 @@ Content-Type: multipart/form-data
 }
 ```
 
-### 5.3 이력서·경력기술서 업로드
+### 5.3 이력서, 경력기술서 업로드
 
 **Endpoint**: `POST /mentees/me/resume`  
 **Content-Type**: `multipart/form-data`
@@ -530,7 +530,7 @@ Content-Type: multipart/form-data
 | `file` | file | 예 | PDF, PPTX, 최대 20MB |
 | `extractExperiences` | boolean | 아니오 | 기본값 `true` |
 
-회원가입 화면에서 이력서·경력기술서와 포트폴리오를 받더라도 API 호출은 다음 순서로 처리한다.
+회원가입 화면에서 이력서, 경력기술서와 포트폴리오를 받더라도 API 호출은 다음 순서로 처리한다.
 
 ```text
 POST /auth/signup
@@ -575,12 +575,12 @@ POST /auth/signup
 - `education`
 - `etc`
 
-### 5.7 경험 수정·삭제
+### 5.7 경험 수정, 삭제
 
 - `PATCH /mentees/me/experiences/{experienceId}`
 - `DELETE /mentees/me/experiences/{experienceId}`
 
-본인 경험만 수정·삭제할 수 있다.
+본인 경험만 수정, 삭제할 수 있다.
 
 ---
 
@@ -790,7 +790,7 @@ Query:
 | --- | --- | --- |
 | `status` | string | 상태 필터, 생략 시 전체 |
 | `resultType` | string | `ai_answer`, `mentor_answer` |
-| `query` | string | 제목·정제 질문 검색 |
+| `query` | string | 제목, 정제 질문 검색 |
 | `page` | integer | 페이지 |
 | `limit` | integer | 페이지 크기 |
 
@@ -832,7 +832,7 @@ Query:
 
 메시지 이력, 정제 질문, 분석 결과, 선택 멘토, 최종 답변, 평가를 한 번에 반환한다.
 
-### 6.8 상담 완료·취소
+### 6.8 상담 완료, 취소
 
 - `POST /consultations/{sessionId}/complete`
 - `DELETE /consultations/{sessionId}`
@@ -841,7 +841,7 @@ Query:
 
 ---
 
-## 7. 멘토 추천·선택 API
+## 7. 멘토 추천, 선택 API
 
 ### 7.1 멘토 Top 3 조회
 
@@ -917,7 +917,7 @@ Query:
 
 ---
 
-## 8. 멘토 질문함·답변 API
+## 8. 멘토 질문함, 답변 API
 
 ### 8.0 관리자 멘토 등록
 
@@ -1082,7 +1082,7 @@ Query:
 | 필드 | 타입 | 필수 | 제약 |
 | --- | --- | --- | --- |
 | `content` | string | 예 | 50~10000자 |
-| `reuseConsent` | boolean | 예 | 익명·구조화 후 재사용 동의 |
+| `reuseConsent` | boolean | 예 | 익명, 구조화 후 재사용 동의 |
 
 #### Response: 202 Accepted
 
@@ -1107,7 +1107,7 @@ Query:
 LLM 처리 원칙:
 
 - 멘토의 핵심 의미와 조언을 변경하지 않는다.
-- 맞춤법·문단 구조·가독성을 개선할 수 있다.
+- 맞춤법, 문단 구조, 가독성을 개선할 수 있다.
 - 불필요한 개인정보와 제3자 식별 정보를 제거한다.
 - 확정적 채용 보장, 차별적 표현, 위험한 조언을 표시하거나 차단한다.
 - 원문과 최종 전달본을 별도로 저장한다.
@@ -1132,7 +1132,7 @@ LLM 처리 원칙:
 
 ---
 
-## 9. 멘토 답변 전달·평가·재사용 동의
+## 9. 멘토 답변 전달, 평가, 재사용 동의
 
 ### 9.1 멘티가 받는 최종 멘토 답변
 
@@ -1148,7 +1148,7 @@ LLM 처리 원칙:
       "currentRole": "핀테크 데이터 분석가"
     },
     "content": "저 역시 비전공자로 전환했습니다. 다음 순서로 준비해보세요...",
-    "summary": "SQL·통계 기초 → 금융 데이터 프로젝트 → 포트폴리오 개선",
+    "summary": "SQL, 통계 기초 → 금융 데이터 프로젝트 → 포트폴리오 개선",
     "deliveredAt": "2026-07-24T10:01:30Z"
   },
   "feedbackSubmitted": false,
@@ -1225,7 +1225,7 @@ Query:
 
 | 필드 | 타입 | 설명 |
 | --- | --- | --- |
-| `query` | string | 제목·본문 검색 |
+| `query` | string | 제목, 본문 검색 |
 | `category` | string | 카테고리 |
 | `sort` | string | `latest`, `popular`, `unanswered` |
 | `page` | integer | 페이지 |
@@ -1240,7 +1240,7 @@ Query:
     "posts": [
       {
         "id": "qna_001",
-        "category": "직무·취업",
+        "category": "직무, 취업",
         "title": "비전공자인데 PM 준비하려면 무엇부터 해야 하나요?",
         "preview": "현재 경영학과 재학 중이고...",
         "thumbnailUrl": "https://cdn.example.com/qna/qna_001.jpg",
@@ -1272,7 +1272,7 @@ Query:
 
 ```json
 {
-  "category": "직무·취업",
+  "category": "직무, 취업",
   "title": "비전공자인데 PM 준비하려면 무엇부터 해야 하나요?",
   "content": "현재 경영학과 재학 중이며...",
   "imageIds": ["img_001"],
@@ -1300,7 +1300,7 @@ Query:
   "data": {
     "post": {
       "id": "qna_001",
-      "category": "직무·취업",
+      "category": "직무, 취업",
       "title": "비전공자인데 PM 준비하려면 무엇부터 해야 하나요?",
       "content": "현재 경영학과 재학 중이며...",
       "images": [
@@ -1345,7 +1345,7 @@ Query:
 }
 ```
 
-### 10.4 Q&A 수정·삭제
+### 10.4 Q&A 수정, 삭제
 
 - `PATCH /qna/posts/{postId}`
 - `DELETE /qna/posts/{postId}`
@@ -1374,7 +1374,7 @@ Query:
 }
 ```
 
-### 10.7 댓글 수정·삭제
+### 10.7 댓글 수정, 삭제
 
 - `PATCH /qna/posts/{postId}/comments/{commentId}`
 - `DELETE /qna/posts/{postId}/comments/{commentId}`
@@ -1446,7 +1446,7 @@ Query:
 
 ## 12. 주요 오류 코드
 
-### 12.1 인증·권한
+### 12.1 인증, 권한
 
 | 코드 | HTTP | 설명 |
 | --- | --- | --- |
@@ -1458,7 +1458,7 @@ Query:
 | `ACCOUNT_DISABLED` | 403 | 비활성 계정 |
 | `MENTOR_ACCOUNT_NOT_PROVISIONED` | 403 | 관리자가 발급하지 않은 멘토 계정 |
 
-### 12.2 입력·파일
+### 12.2 입력, 파일
 
 | 코드 | HTTP | 설명 |
 | --- | --- | --- |
@@ -1480,7 +1480,7 @@ Query:
 | `RECOMMENDATION_EXPIRED` | 409 | 추천 결과 만료 |
 | `MENTOR_UNAVAILABLE` | 409 | 선택 멘토 응답 불가 |
 
-### 12.4 멘토 답변·동의
+### 12.4 멘토 답변, 동의
 
 | 코드 | HTTP | 설명 |
 | --- | --- | --- |
@@ -1500,7 +1500,7 @@ Query:
 | `QNA_EDIT_FORBIDDEN` | 403 | 수정 권한 없음 |
 | `QNA_DELETE_FORBIDDEN` | 403 | 삭제 권한 없음 |
 
-### 12.6 AI·서버
+### 12.6 AI, 서버
 
 | 코드 | HTTP | 설명 |
 | --- | --- | --- |
@@ -1514,7 +1514,7 @@ Query:
 
 ## 13. 프론트엔드 화면별 API 연결
 
-### 13.1 로그인·회원가입
+### 13.1 로그인, 회원가입
 
 | 화면 기능 | API |
 | --- | --- |
@@ -1548,7 +1548,7 @@ Query:
 | --- | --- |
 | 질문 목록 | `GET /mentor/questions` |
 | 질문 상세 | `GET /mentor/questions/{assignmentId}` |
-| 수락·거절 | `POST .../accept`, `POST .../decline` |
+| 수락, 거절 | `POST .../accept`, `POST .../decline` |
 | 답변 작성 | `POST .../answers` |
 | 전달 상태 | `GET .../answers/{answerId}` |
 
@@ -1556,12 +1556,12 @@ Query:
 
 | 화면 기능 | API |
 | --- | --- |
-| 목록·검색·페이지 이동 | `GET /qna/posts` |
-| 상세·댓글·연관 글 | `GET /qna/posts/{postId}` |
+| 목록, 검색, 페이지 이동 | `GET /qna/posts` |
+| 상세, 댓글, 연관 글 | `GET /qna/posts/{postId}` |
 | 이미지 업로드 | `POST /qna/images` |
 | 글 작성 | `POST /qna/posts` |
-| 글 수정·삭제 | `PATCH`, `DELETE /qna/posts/{postId}` |
-| 댓글 작성·수정·삭제 | `/qna/posts/{postId}/comments` |
+| 글 수정, 삭제 | `PATCH`, `DELETE /qna/posts/{postId}` |
+| 댓글 작성, 수정, 삭제 | `/qna/posts/{postId}/comments` |
 
 ---
 
@@ -1640,13 +1640,13 @@ export interface AsyncJob {
 
 ---
 
-## 15. 보안·개인정보·운영 규칙
+## 15. 보안, 개인정보, 운영 규칙
 
 ### 15.1 인증
 
 - Access Token은 짧게 유지하고 Refresh Token을 회전한다.
 - 웹에서는 Refresh Token을 `HttpOnly`, `Secure`, `SameSite` 쿠키에 저장하는 방식을 권장한다.
-- 멘토·관리자 API는 역할 기반 접근 제어를 적용한다.
+- 멘토, 관리자 API는 역할 기반 접근 제어를 적용한다.
 - 비밀번호는 Argon2id 또는 bcrypt로 해시한다.
 
 ### 15.2 개인정보
@@ -1654,7 +1654,7 @@ export interface AsyncJob {
 - LLM과 멘토에게 필요한 최소 정보만 제공한다.
 - 이름, 이메일, 전화번호, 주소, 주민등록번호 등 직접 식별자는 프롬프트에서 제거한다.
 - 이력서 원문과 구조화 경험 데이터의 접근 권한을 분리한다.
-- 상담·Q&A 로그에 API 키나 토큰을 기록하지 않는다.
+- 상담, Q&A 로그에 API 키나 토큰을 기록하지 않는다.
 
 ### 15.3 LLM 안정성
 
@@ -1692,7 +1692,7 @@ http://localhost:5173
 
 디자인 또는 운영 정책 확정 
 
-Q&A 목록·상세 조회: 로그인 필수
+Q&A 목록, 상세 조회: 로그인 필수
 정제 질문 재생성: 최대 3회
 
 ---

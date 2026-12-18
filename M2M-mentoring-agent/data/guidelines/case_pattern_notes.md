@@ -34,7 +34,7 @@
 - **질문 유형**: 복합질문(3개+), 직무전환, 기술전이, 자료피드백, 직무미분화형, 커리어로드맵
 - **하위 질문 수**: 3개
 - **주요 플래그**: scope_too_broad, requires_artifact_review, has_transition, has_skill_transfer
-- **Agent 주의점**: SCM→PM/PO 전환. source_role·target_role·bridge_hypothesis 필수 추출. '이직 가능한가' 가능성판단 → risk_flag.
+- **Agent 주의점**: SCM→PM/PO 전환. source_role, target_role, bridge_hypothesis 필수 추출. '이직 가능한가' 가능성판단 → risk_flag.
 
 ## CASE_005
 - **분야**: 연구/설계
@@ -74,7 +74,7 @@
 - **질문 유형**: 복합질문(3개+), 가능성판단
 - **하위 질문 수**: 3개
 - **주요 플래그**: scope_too_broad, risk_flag
-- **Agent 주의점**: 생명보험사 면접 준비. 특정 회사·직무 맞춤. 합격 가능성 단정 요청 포함 → risk_flag.
+- **Agent 주의점**: 생명보험사 면접 준비. 특정 회사, 직무 맞춤. 합격 가능성 단정 요청 포함 → risk_flag.
 
 ## CASE_010
 - **분야**: IT개발/ 데이터
@@ -138,7 +138,7 @@
 - **질문 유형**: 복합질문(3개+), 자료피드백, 가능성판단, 직무미분화형
 - **하위 질문 수**: 4개
 - **주요 플래그**: scope_too_broad, requires_artifact_review, risk_flag
-- **Agent 주의점**: 포트폴리오 개수·구성 + 재지원 전략. 복합 4개. artifact_review + 실용적 전략 질문 혼재.
+- **Agent 주의점**: 포트폴리오 개수, 구성 + 재지원 전략. 복합 4개. artifact_review + 실용적 전략 질문 혼재.
 
 ## CASE_018
 - **분야**: IT개발/데이터
@@ -266,7 +266,7 @@
 - **질문 유형**: 최신트렌드, 자료피드백, 가능성판단, 직무미분화형, 커리어로드맵
 - **하위 질문 수**: 1개
 - **주요 플래그**: recency_sensitive, requires_artifact_review, risk_flag
-- **Agent 주의점**: 마케팅 경험·산업군 불일치 전환. 직무전환 + 경험재해석. bridge_hypothesis 추출 필요.
+- **Agent 주의점**: 마케팅 경험, 산업군 불일치 전환. 직무전환 + 경험재해석. bridge_hypothesis 추출 필요.
 
 ## CASE_034
 - **분야**: 마케팅/MD
@@ -362,7 +362,7 @@
 - **질문 유형**: 복합질문(3개+), 최신트렌드, 자료피드백, 경험부족형
 - **하위 질문 수**: 3개
 - **주요 플래그**: scope_too_broad, recency_sensitive, requires_artifact_review
-- **Agent 주의점**: 광고기획자 스펙·워라벨. 복합 + 개인 판단 요소 혼재.
+- **Agent 주의점**: 광고기획자 스펙, 워라벨. 복합 + 개인 판단 요소 혼재.
 
 ## CASE_046
 - **분야**: 홍보/CSR

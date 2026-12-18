@@ -22,25 +22,25 @@
 
 - 서비스에 가입하고 로그인하는 사용자는 멘티뿐이다.
 - 멘토는 실제 사람이 아니라 사전에 만든 LLM 페르소나다.
-- 멘토 페르소나는 로그인하거나 질문을 수락·거절하지 않는다.
+- 멘토 페르소나는 로그인하거나 질문을 수락, 거절하지 않는다.
 - Agent 2가 `mentor_needed`로 라우팅하면 Agent 3가 적합한 페르소나 Top 3를 추천한다.
 - 멘티가 페르소나를 선택하면 해당 페르소나 프롬프트를 적용한 LLM이 답변한다.
 - 답변 제공 후 멘티에게 만족도와 재사용 동의를 묻는다.
 
 ### 1.2 포함 기능
 
-- 멘티 회원가입·로그인
-- 멘티 프로필·경험 관리
+- 멘티 회원가입, 로그인
+- 멘티 프로필, 경험 관리
 - AI 멀티턴 상담
-- 정제 질문 확인·직접 수정·최대 3회 재생성
+- 정제 질문 확인, 직접 수정, 최대 3회 재생성
 - Agent 2의 `llm_direct` 또는 `mentor_needed` 라우팅
 - 일반 AI 직접 답변
-- 멘토 페르소나 Top 3 추천·선택
+- 멘토 페르소나 Top 3 추천, 선택
 - 선택한 페르소나를 적용한 LLM 답변 생성
-- 지난 상담 목록·상세
+- 지난 상담 목록, 상세
 - 답변 만족도 평가
 - 멘티의 답변 재사용 동의
-- 동의·개인정보·품질 조건을 충족한 답변 자산화
+- 동의, 개인정보, 품질 조건을 충족한 답변 자산화
 - 로그인한 멘티 전용 Q&A
 
 ### 1.3 사용자와 내부 리소스
@@ -50,9 +50,9 @@
 | 멘티 `mentee` | 필요 | 서비스의 유일한 로그인 사용자 |
 | 멘토 페르소나 `mentor_persona` | 해당 없음 | 내부 데이터 및 프롬프트 리소스 |
 | Agent 1 | 해당 없음 | 추가 정보 수집 및 질문 정제 |
-| Agent 2 | 해당 없음 | 검색·검증 및 라우팅 |
+| Agent 2 | 해당 없음 | 검색, 검증 및 라우팅 |
 | Agent 3 | 해당 없음 | 페르소나 Top 3 추천 |
-| 자산화 Agent | 해당 없음 | 개인정보·품질 검사 및 RAG 자산 저장 |
+| 자산화 Agent | 해당 없음 | 개인정보, 품질 검사 및 RAG 자산 저장 |
 
 ### 1.4 전체 처리 흐름
 
@@ -66,7 +66,7 @@
      ├─ 직접 수정
      ├─ AI 재생성 요청: 최대 3회
      └─ 확정
-  → Agent 2 검색·검증·라우팅
+  → Agent 2 검색, 검증, 라우팅
      ├─ llm_direct
      │    → 기존 자산을 근거로 일반 AI 답변
      │
@@ -89,7 +89,7 @@
 ### 2.1 Q&A 접근
 
 - Q&A 목록과 상세 조회 모두 로그인한 멘티만 가능하다.
-- Q&A 작성·수정·삭제·댓글도 로그인한 멘티만 가능하다.
+- Q&A 작성, 수정, 삭제, 댓글도 로그인한 멘티만 가능하다.
 - 모든 `/qna/*` API에 멘티 인증이 필요하다.
 - 비로그인 요청은 `401 UNAUTHORIZED`를 반환한다.
 
@@ -152,13 +152,13 @@ AND 답변이 정상 완료 상태
 | --- | --- | --- |
 | `collecting_context` | Agent 1이 추가 정보를 수집하는 중 | `awaiting_confirmation`, `cancelled` |
 | `awaiting_confirmation` | 정제 질문 확인 대기 | `collecting_context`, `analyzing`, `cancelled` |
-| `analyzing` | Agent 2 검색·검증·라우팅 중 | `ai_answered`, `persona_recommended`, `failed` |
+| `analyzing` | Agent 2 검색, 검증, 라우팅 중 | `ai_answered`, `persona_recommended`, `failed` |
 | `ai_answered` | `llm_direct` 답변 생성 완료 | `awaiting_feedback`, `completed` |
 | `persona_recommended` | 페르소나 Top 3 추천 완료 | `persona_answer_generating`, `cancelled` |
 | `persona_answer_generating` | 선택한 페르소나로 답변 생성 중 | `persona_answered`, `failed` |
 | `persona_answered` | 페르소나 답변 생성 완료 | `awaiting_feedback`, `completed` |
-| `awaiting_feedback` | 만족도·재사용 동의 입력 대기 | `assetizing`, `completed` |
-| `assetizing` | 개인정보·품질 검사 및 자산화 중 | `assetized`, `completed`, `failed` |
+| `awaiting_feedback` | 만족도, 재사용 동의 입력 대기 | `assetizing`, `completed` |
+| `assetizing` | 개인정보, 품질 검사 및 자산화 중 | `assetized`, `completed`, `failed` |
 | `assetized` | RAG 자산 및 임베딩 저장 완료 | `completed` |
 | `completed` | 상담 완료 | 없음 |
 | `cancelled` | 멘티가 상담 취소 | 없음 |
@@ -168,7 +168,7 @@ AND 답변이 정상 완료 상태
 
 - 멘티 한 명당 미완료 상담은 최대 3개다.
 - `completed`, `cancelled`는 활성 상담 수에 포함하지 않는다.
-- 모든 상담·작업 API는 리소스 소유자인 멘티만 접근할 수 있다.
+- 모든 상담, 작업 API는 리소스 소유자인 멘티만 접근할 수 있다.
 
 ---
 
@@ -211,7 +211,7 @@ Content-Type: application/json
 }
 ```
 
-### 4.4 날짜·시간
+### 4.4 날짜, 시간
 
 - ISO 8601 UTC 사용
 - 예: `2026-07-25T08:30:00Z`
@@ -265,13 +265,13 @@ Agent 2 분석, 페르소나 답변 생성, 자산화처럼 오래 걸리는 처
 | POST | `/auth/logout` | 멘티 | 로그아웃 |
 | GET | `/auth/me` | 멘티 | 내 계정 조회 |
 
-### 5.2 멘티 프로필·경험
+### 5.2 멘티 프로필, 경험
 
 | Method | Endpoint | 인증 | 설명 |
 | --- | --- | --- | --- |
 | GET | `/mentees/me` | 멘티 | 내 프로필 조회 |
 | PATCH | `/mentees/me` | 멘티 | 내 프로필 수정 |
-| POST | `/mentees/me/resume` | 멘티 | 이력서·경력기술서 업로드 |
+| POST | `/mentees/me/resume` | 멘티 | 이력서, 경력기술서 업로드 |
 | POST | `/mentees/me/portfolio` | 멘티 | 포트폴리오 업로드 |
 | GET | `/mentees/me/experiences` | 멘티 | 경험 목록 |
 | POST | `/mentees/me/experiences` | 멘티 | 경험 등록 |
@@ -282,14 +282,14 @@ Agent 2 분석, 페르소나 답변 생성, 자산화처럼 오래 걸리는 처
 
 | Method | Endpoint | 인증 | 설명 |
 | --- | --- | --- | --- |
-| POST | `/consultations` | 멘티 | 상담 생성·첫 질문 전송 |
+| POST | `/consultations` | 멘티 | 상담 생성, 첫 질문 전송 |
 | GET | `/consultations` | 멘티 | 지난 상담 목록 |
 | GET | `/consultations/{sessionId}` | 멘티 | 상담 상세 |
 | POST | `/consultations/{sessionId}/messages` | 멘티 | 추가 대화 |
 | POST | `/consultations/{sessionId}/refined-question/regenerate` | 멘티 | 정제 질문 AI 재생성 |
 | PATCH | `/consultations/{sessionId}/refined-question` | 멘티 | 정제 질문 직접 수정 |
-| POST | `/consultations/{sessionId}/confirm` | 멘티 | 정제 질문 확정·Agent 2 시작 |
-| GET | `/consultations/{sessionId}/result` | 멘티 | 라우팅·답변 결과 조회 |
+| POST | `/consultations/{sessionId}/confirm` | 멘티 | 정제 질문 확정, Agent 2 시작 |
+| GET | `/consultations/{sessionId}/result` | 멘티 | 라우팅, 답변 결과 조회 |
 | POST | `/consultations/{sessionId}/complete` | 멘티 | 상담 완료 |
 | DELETE | `/consultations/{sessionId}` | 멘티 | 상담 취소 |
 
@@ -298,14 +298,14 @@ Agent 2 분석, 페르소나 답변 생성, 자산화처럼 오래 걸리는 처
 | Method | Endpoint | 인증 | 설명 |
 | --- | --- | --- | --- |
 | GET | `/consultations/{sessionId}/persona-recommendations` | 멘티 | 페르소나 Top 3 조회 |
-| POST | `/consultations/{sessionId}/persona-selection` | 멘티 | 페르소나 선택·답변 생성 |
+| POST | `/consultations/{sessionId}/persona-selection` | 멘티 | 페르소나 선택, 답변 생성 |
 
-### 5.5 평가·자산화
+### 5.5 평가, 자산화
 
 | Method | Endpoint | 인증 | 설명 |
 | --- | --- | --- | --- |
 | POST | `/consultations/{sessionId}/feedback` | 멘티 | 답변 만족도 평가 |
-| PUT | `/consultations/{sessionId}/reuse-consent` | 멘티 | 재사용 동의 설정·철회 |
+| PUT | `/consultations/{sessionId}/reuse-consent` | 멘티 | 재사용 동의 설정, 철회 |
 | GET | `/consultations/{sessionId}/assetization` | 멘티 | 자산화 상태 조회 |
 
 ### 5.6 Q&A
@@ -314,9 +314,9 @@ Agent 2 분석, 페르소나 답변 생성, 자산화처럼 오래 걸리는 처
 
 | Method | Endpoint | 설명 |
 | --- | --- | --- |
-| GET | `/qna/posts` | Q&A 목록·검색 |
+| GET | `/qna/posts` | Q&A 목록, 검색 |
 | POST | `/qna/posts` | 글 작성 |
-| GET | `/qna/posts/{postId}` | 상세·댓글·연관 글 |
+| GET | `/qna/posts/{postId}` | 상세, 댓글, 연관 글 |
 | PATCH | `/qna/posts/{postId}` | 글 수정 |
 | DELETE | `/qna/posts/{postId}` | 글 삭제 |
 | POST | `/qna/images` | 이미지 업로드 |
@@ -385,7 +385,7 @@ Agent 2 분석, 페르소나 답변 생성, 자산화처럼 오래 걸리는 처
 
 멘티 계정만 로그인할 수 있다.
 
-### 6.3 토큰·내 계정
+### 6.3 토큰, 내 계정
 
 - `POST /auth/refresh`
 - `POST /auth/logout`
@@ -393,7 +393,7 @@ Agent 2 분석, 페르소나 답변 생성, 자산화처럼 오래 걸리는 처
 
 ---
 
-## 7. 멘티 프로필·경험 API
+## 7. 멘티 프로필, 경험 API
 
 ### 7.1 내 프로필
 
@@ -560,7 +560,7 @@ Agent 2 분석, 페르소나 답변 생성, 자산화처럼 오래 걸리는 처
 
 - 상태가 `awaiting_confirmation`일 때만 가능하다.
 - 성공적으로 새 질문이 생성된 경우에만 `used`를 증가시킨다.
-- 네트워크·모델 오류로 생성에 실패하면 횟수를 차감하지 않는다.
+- 네트워크, 모델 오류로 생성에 실패하면 횟수를 차감하지 않는다.
 
 ### 8.4 정제 질문 직접 수정
 
@@ -574,7 +574,7 @@ Agent 2 분석, 페르소나 답변 생성, 자산화처럼 오래 걸리는 처
 
 직접 수정은 재생성 3회 제한에 포함하지 않는다.
 
-### 8.5 정제 질문 확정·Agent 2 실행
+### 8.5 정제 질문 확정, Agent 2 실행
 
 **Endpoint**: `POST /consultations/{sessionId}/confirm`  
 **권장 헤더**: `Idempotency-Key: {uuid}`
@@ -658,7 +658,7 @@ Agent 2 분석, 페르소나 답변 생성, 자산화처럼 오래 걸리는 처
 | `status` | 상담 상태 |
 | `route` | `llm_direct`, `mentor_needed` |
 | `answerType` | `general_ai`, `persona_ai` |
-| `query` | 제목·정제 질문 검색어 |
+| `query` | 제목, 정제 질문 검색어 |
 
 ---
 
@@ -699,7 +699,7 @@ Agent 2 분석, 페르소나 답변 생성, 자산화처럼 오래 걸리는 처
 이 멘토는 실제 인물이 아닌 AI 페르소나입니다.
 ```
 
-### 9.2 페르소나 선택·답변 생성
+### 9.2 페르소나 선택, 답변 생성
 
 **Endpoint**: `POST /consultations/{sessionId}/persona-selection`  
 **권장 헤더**: `Idempotency-Key: {uuid}`
@@ -750,7 +750,7 @@ Agent 2 분석, 페르소나 답변 생성, 자산화처럼 오래 걸리는 처
         "isAiPersona": true
       },
       "content": "저와 같은 경영학 배경에서 금융 데이터 분석을 준비한다는 설정으로 조언드리면...",
-      "summary": "SQL·통계 기초 → 금융 데이터 프로젝트 → 포트폴리오 개선",
+      "summary": "SQL, 통계 기초 → 금융 데이터 프로젝트 → 포트폴리오 개선",
       "generatedAt": "2026-07-25T09:00:00Z"
     }
   }
@@ -774,7 +774,7 @@ POST /consultations/{sessionId}/persona-answer/regenerate
 
 ---
 
-## 10. 만족도·동의·자산화 API
+## 10. 만족도, 동의, 자산화 API
 
 ### 10.1 만족도 평가
 
@@ -894,12 +894,12 @@ Authorization: Bearer {accessToken}
 
 Query:
 
-- `query`: 제목·본문 검색
+- `query`: 제목, 본문 검색
 - `category`: 카테고리
 - `sort`: `latest`, `popular`, `unanswered`
 - `page`, `limit`
 
-### 11.3 Q&A 작성·상세·수정·삭제
+### 11.3 Q&A 작성, 상세, 수정, 삭제
 
 - `POST /qna/posts`
 - `GET /qna/posts/{postId}`
@@ -910,7 +910,7 @@ Query:
 
 ```json
 {
-  "category": "직무·취업",
+  "category": "직무, 취업",
   "title": "비전공자인데 PM 준비는 무엇부터 해야 하나요?",
   "content": "현재 경영학과 재학 중이며...",
   "imageIds": ["img_001"],
@@ -918,7 +918,7 @@ Query:
 }
 ```
 
-### 11.4 이미지·댓글
+### 11.4 이미지, 댓글
 
 - `POST /qna/images`
 - `POST /qna/posts/{postId}/comments`
@@ -967,7 +967,7 @@ Q&A에는 실제 멘토 계정이나 멘토 댓글이 존재하지 않는다. �
 
 ## 13. 주요 오류 코드
 
-### 13.1 인증·권한
+### 13.1 인증, 권한
 
 | 코드 | HTTP | 설명 |
 | --- | --- | --- |
@@ -976,7 +976,7 @@ Q&A에는 실제 멘토 계정이나 멘토 댓글이 존재하지 않는다. �
 | `TOKEN_EXPIRED` | 401 | 토큰 만료 |
 | `FORBIDDEN` | 403 | 리소스 접근 권한 없음 |
 
-### 13.2 상담·정제 질문
+### 13.2 상담, 정제 질문
 
 | 코드 | HTTP | 설명 |
 | --- | --- | --- |
@@ -997,7 +997,7 @@ Q&A에는 실제 멘토 계정이나 멘토 댓글이 존재하지 않는다. �
 | `PERSONA_ANSWER_GENERATION_FAILED` | 503 | 페르소나 답변 생성 실패 |
 | `PERSONA_ANSWER_TIMEOUT` | 504 | 답변 생성 시간 초과 |
 
-### 13.4 평가·자산화
+### 13.4 평가, 자산화
 
 | 코드 | HTTP | 설명 |
 | --- | --- | --- |
@@ -1008,7 +1008,7 @@ Q&A에는 실제 멘토 계정이나 멘토 댓글이 존재하지 않는다. �
 | `PRIVACY_CHECK_FAILED` | 409 | 개인정보 검사 실패 |
 | `QUALITY_CHECK_FAILED` | 409 | 품질 검사 실패 |
 
-### 13.5 Q&A·서버
+### 13.5 Q&A, 서버
 
 | 코드 | HTTP | 설명 |
 | --- | --- | --- |
@@ -1103,7 +1103,7 @@ answer_assets
 
 ## 15. 프론트엔드 화면별 API 연결
 
-### 15.1 로그인·회원가입
+### 15.1 로그인, 회원가입
 
 | 화면 기능 | API |
 | --- | --- |
@@ -1121,7 +1121,7 @@ answer_assets
 | 정제 질문 직접 수정 | `PATCH /consultations/{sessionId}/refined-question` |
 | 정제 질문 확정 | `POST /consultations/{sessionId}/confirm` |
 | 분석 로딩 | `GET /jobs/{jobId}` |
-| 분석·답변 결과 | `GET /consultations/{sessionId}/result` |
+| 분석, 답변 결과 | `GET /consultations/{sessionId}/result` |
 | 지난 상담 | `GET /consultations` |
 
 UI에 `재생성 1/3`처럼 사용 횟수를 표시한다.
@@ -1137,12 +1137,12 @@ UI에 `재생성 1/3`처럼 사용 횟수를 표시한다.
 
 각 카드와 답변 화면에 실제 인물이 아닌 AI 페르소나임을 표시한다.
 
-### 15.4 평가·자산화
+### 15.4 평가, 자산화
 
 | 화면 기능 | API |
 | --- | --- |
 | 만족도 | `POST /consultations/{sessionId}/feedback` |
-| 재사용 동의·철회 | `PUT /consultations/{sessionId}/reuse-consent` |
+| 재사용 동의, 철회 | `PUT /consultations/{sessionId}/reuse-consent` |
 | 자산화 상태 | `GET /consultations/{sessionId}/assetization` |
 
 ### 15.5 Q&A
@@ -1207,20 +1207,20 @@ export interface ConsultationAnswer {
 
 ---
 
-## 17. 보안·AI 투명성
+## 17. 보안, AI 투명성
 
 ### 17.1 개인정보
 
-- LLM 입력 전에 이메일·전화번호·주소 등 직접 식별자를 제거한다.
+- LLM 입력 전에 이메일, 전화번호, 주소 등 직접 식별자를 제거한다.
 - 페르소나 추천에는 정제 질문과 필요한 경력 요약만 사용한다.
 - 이력서 원문은 페르소나 답변 프롬프트에 직접 포함하지 않는다.
 - 상담 원문과 재사용 자산을 논리적으로 분리한다.
 
 ### 17.2 AI 페르소나 표시
 
-- 페르소나를 실제 사람으로 오인하게 만드는 UI·표현을 사용하지 않는다.
+- 페르소나를 실제 사람으로 오인하게 만드는 UI, 표현을 사용하지 않는다.
 - `isAiPersona: true`를 응답에 포함한다.
-- 페르소나의 회사·경력·연차는 답변 스타일을 위한 설정임을 화면에 표시한다.
+- 페르소나의 회사, 경력, 연차는 답변 스타일을 위한 설정임을 화면에 표시한다.
 - 페르소나가 실제 경험이나 실재 인맥을 보유한 것처럼 주장하지 않도록 프롬프트와 출력 검사를 적용한다.
 
 ### 17.3 관측 정보
@@ -1243,7 +1243,7 @@ export interface ConsultationAnswer {
 
 1. Q&A 이미지 최대 개수와 파일 크기
 2. 페르소나 답변 재생성 허용 여부 및 최대 횟수
-3. 페르소나 LLM timeout·재시도 횟수
+3. 페르소나 LLM timeout, 재시도 횟수
 4. 자산화 품질 통과 기준
 5. 안전성 검사 실패 항목의 관리자 검토 여부
 6. 재사용 동의 철회 후 백업 데이터의 삭제 유예 기간
@@ -1254,5 +1254,5 @@ export interface ConsultationAnswer {
 
 | 버전 | 날짜 | 변경 내용 |
 | --- | --- | --- |
-| v1.0-draft | 2026-07-24 | 실제 사람 멘토 계정·질문함·답변 구조로 작성 |
-| v1.1-draft | 2026-07-25 | 멘티 전용 로그인, AI 페르소나 추천·답변·자산화 구조로 전환 |
+| v1.0-draft | 2026-07-24 | 실제 사람 멘토 계정, 질문함, 답변 구조로 작성 |
+| v1.1-draft | 2026-07-25 | 멘티 전용 로그인, AI 페르소나 추천, 답변, 자산화 구조로 전환 |

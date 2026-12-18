@@ -30,7 +30,7 @@
 
 ### G02. 가능성 판단 질문의 위험 처리 [26건]
 "이직 가능할까요", "내향인도 될 수 있을까요", "30대에 도전해도 괜찮을까요" 등
-합격·이직·적성 가능성을 단정적으로 묻는 질문은 전체의 52%에 달한다.
+합격, 이직, 적성 가능성을 단정적으로 묻는 질문은 전체의 52%에 달한다.
 이런 질문에 AI가 단정적 판단을 내리면 안 된다.
 risk_flags에 "success_probability_asked"를 추가하고 mentor_first 전략을 권장한다.
 
@@ -45,7 +45,7 @@ risk_flags에 "success_probability_asked"를 추가하고 mentor_first 전략을
 expected_answer_type에 "실행로드맵" 또는 "단계별 준비전략"을 포함한다.
 단순 정보가 아니라 멘토의 경험 기반 순서가 필요하므로 mentor_first 가중치를 높인다.
 
-### G05. 최신 트렌드·AI 전망 [20건]
+### G05. 최신 트렌드, AI 전망 [20건]
 "AI 시대 어떻게 살아남나", "향후 직무 전망", "AI가 대체할까요" 등이 40%에 등장한다.
 recency_sensitive=true로 표시하고 retrieval 시 recency 가중치를 상향한다.
 트렌드 질문이 복합 질문의 일부로 섞여 있을 때도 해당 unit에만 recency_sensitive=true를 붙인다.
