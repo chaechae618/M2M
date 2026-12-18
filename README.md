@@ -1,9 +1,18 @@
-M2M (Mentor to Mentee)
-======================
+<div align="center">
 
-M2M turns a vague career worry into a question that can actually be answered, decides whether existing mentor knowledge is enough to answer it, and connects the user to a fitting AI mentor persona when it is not. Answers are stored, with consent, as reusable knowledge for the next user. It runs as a full web service: a Next.js front end, a FastAPI back end, and a four-agent pipeline in `M2M-mentoring-agent/`.
+# 🧑‍🏫 M2M: Mentor to Mentee
 
-The routing agent, which decides between "answer now" and "this needs a mentor", reaches **92.5 % accuracy on a held-out set of 80 questions with zero wrong direct answers**, up from 60.0 % for the first version. The project won the **Excellence Award at the 2026 AI Value Creation Club Demo Day**.
+### Turns a vague career worry into an answerable question, and knows when only a mentor can answer it
+
+<img src="https://img.shields.io/badge/Award-Excellence%202026-F59E0B?style=for-the-badge" alt="Award Excellence 2026"> <img src="https://img.shields.io/badge/FastAPI-agents-009688?style=for-the-badge&logo=fastapi&logoColor=white" alt="FastAPI agents"> <img src="https://img.shields.io/badge/Next.js-16-000000?style=for-the-badge&logo=nextdotjs&logoColor=white" alt="Next.js 16"> <img src="https://img.shields.io/badge/OpenAI-GPT--4o-412991?style=for-the-badge&logo=openai&logoColor=white" alt="OpenAI GPT-4o">
+
+[Journey](docs/JOURNEY.md)
+
+</div>
+
+| 🎯 Problem | 🛠️ What I built | 📈 Result |
+|:--|:--|:--|
+| Students ask "does this job suit me?", a question no mentor or chatbot can answer well, and mentors answer the same questions every year | A four-agent service: refine the question, route it (answer now or mentor), match three mentor personas, store good answers as reusable knowledge | Routing accuracy **92.5 %** on 80 held-out questions, up from **60.0 %**<br>**Zero** wrong direct answers<br>🏆 Excellence Award, 2026 AI Value Creation Club Demo Day |
 
 | | |
 | --- | --- |
@@ -12,17 +21,49 @@ The routing agent, which decides between "answer now" and "this needs a mentor",
 | Stack | Python, OpenAI GPT-4o and GPT-4.1-mini, text-embedding-3-small, FastAPI, SQLAlchemy, Next.js 16, TypeScript, Tailwind CSS |
 | Result | End-to-end web service, Demo Day Excellence Award |
 
-Why this project
-----------------
+## 💡 Why this exists
 
-Hiring in Korea has moved from large open recruitment to rolling, role-based hiring. Applicants are now expected to know what a specific job involves and how to prepare for it, and that knowledge mostly lives with people already in the job. Whether a student can reach those people depends on their personal network. A 2021 JobKorea survey found that 46.9 % of university students had not decided on a career path, and a lack of job information was one of the main reasons.
+> 💬 *"I'm a third-year student and I don't know if data analysis is for me."*
 
-Mentoring platforms exist, but they fail in two places. Students arrive with questions like "I don't know if this job suits me", which no mentor can answer well. And every question goes to a mentor, so mentors spend time on things a good article could answer, while the same questions come back every year.
+That is the most common message a career platform gets, and it is unanswerable as written. Our first prototype answered it anyway, with fluent, generic advice nobody could use.
 
-Our first idea was a chatbot that answers career questions directly. It produced fluent, generic advice, because the input itself was too vague to answer. That changed the problem statement. The hard part is not **generating a good answer**. It is **turning a vague worry into an answerable question and deciding what kind of help it needs**.
+Korean hiring has moved to rolling, role-based recruitment, so students need job-specific knowledge that mostly lives with people already in the job. Mentoring platforms try to connect them, but they fail twice: vague questions reach mentors, and the same questions come back every year.
 
-Design decisions
-----------------
+That changed the problem. The hard part is not **generating a good answer**. It is **turning a worry into a question, and deciding what kind of help it needs**.
+
+**The question:** can an agent ask the right follow-ups, answer what is already known, and send only the rest to a mentor?
+
+## 🏗️ Architecture
+
+```mermaid
+flowchart TD
+    U(["🙋 Student: a vague worry"]):::input --> A1["🔎 Agent 1: refine<br/>profile, target job, bottleneck"]:::ai
+    A1 --> A2{"🧭 Agent 2: can we answer it?<br/>retrieve, verify, route"}:::rule
+    A2 -- "yes" --> D["💡 Direct answer<br/>with sources"]:::out
+    A2 -- "partly" --> P["🌓 Partial answer<br/>plus mentor suggestion"]:::out
+    A2 -- "no" --> A3["🤝 Agent 3: three mentor personas<br/>profile, career path, past answers"]:::ai
+    P --> A3
+    A3 --> M["👩‍💼 Persona answer<br/>from that mentor's experience"]:::out
+    M --> A4["📦 Agent 4: consent and quality check"]:::rule
+    A4 --> K[("🧠 Knowledge assets")]:::store
+    K -.->|"reused next time"| A2
+    classDef input fill:#FFF3E0,stroke:#FB8C00,stroke-width:2px,color:#E65100
+    classDef ai fill:#EDE7F6,stroke:#7E57C2,stroke-width:2px,color:#4527A0
+    classDef rule fill:#E8F5E9,stroke:#43A047,stroke-width:2px,color:#1B5E20
+    classDef store fill:#E3F2FD,stroke:#1E88E5,stroke-width:2px,color:#0D47A1
+    classDef out fill:#FCE4EC,stroke:#D81B60,stroke-width:2px,color:#880E4F
+    classDef warn fill:#FFEBEE,stroke:#E53935,stroke-width:2px,color:#B71C1C
+    classDef hw fill:#ECEFF1,stroke:#546E7A,stroke-width:2px,color:#263238
+```
+
+1. **Agent 1, question refinement.** A multi-turn conversation collects five things: current situation, target job, experience, constraints and what the user wants to know. It moves on only when a weighted sufficiency score reaches 0.75, so a vague "what I want to know" blocks refinement even when every other field is filled. The output is not one sentence: it splits compound questions, labels the bottleneck with one of nine labels derived from 50 real Q&As, raises risk flags and writes search and matching hints. A second prompt checks the refinement against 13 criteria before it is accepted.
+2. **Agent 2, retrieve, verify and route.** It picks a `search_first` or `mentor_first` strategy, retrieves the top five stored answers by embedding, and scores each on relevance, evidence sufficiency, recency, situation fit and privacy safety. Code combines the scores and routes. A separate gate lets the agent answer general career questions from general knowledge when nothing similar is stored, but only for safe, non-personal questions.
+3. **Agent 3, mentor matching.** It combines three embedding channels (profile, career transitions, past answers), adds bonuses for matching domain, bottleneck and transition experience, relaxes its threshold and retries when fewer than three good candidates appear, and asks the LLM to pick the final three with a reason for each.
+4. **Agent 4, assetization.** After both sides consent, it judges personal context, information density, recency and confidentiality in four independent calls, records a structured reason when it rejects, and stores accepted answers with an embedding and tags.
+
+Agent details, prompts and data are documented in [M2M-mentoring-agent/README.md](M2M-mentoring-agent/README.md).
+
+## 🧭 Design decisions
 
 | Decision | Alternative we rejected | Why |
 | --- | --- | --- |
@@ -36,32 +77,7 @@ Design decisions
 
 The step-by-step record of what was tried and what failed is in [docs/JOURNEY.md](docs/JOURNEY.md).
 
-How it works
-------------
-
-```mermaid
-flowchart TD
-    A[User describes a worry] --> B[Agent 1: multi-turn profiling and question refinement]
-    B --> C{Agent 2: can stored answers or general knowledge answer it?}
-    C -->|Yes| D[Direct AI answer]
-    C -->|Partly| E[Partial answer plus mentor suggestion]
-    C -->|No| F[Agent 3: recommend top 3 mentor personas]
-    E --> F
-    F --> G[User picks a mentor]
-    G --> H[Persona answer from that mentor's experience]
-    H --> I[Agent 4: consent and quality check, store as asset]
-    I -.reused by.-> C
-```
-
-1. **Agent 1, question refinement.** A multi-turn conversation collects five things: current situation, target job, experience, constraints and what the user wants to know. It moves on only when a weighted sufficiency score reaches 0.75, so a vague "what I want to know" blocks refinement even when every other field is filled. The output is not one sentence: it splits compound questions, labels the bottleneck with one of nine labels derived from 50 real Q&As, raises risk flags and writes search and matching hints. A second prompt checks the refinement against 13 criteria before it is accepted.
-2. **Agent 2, retrieve, verify and route.** It picks a `search_first` or `mentor_first` strategy, retrieves the top five stored answers by embedding, and scores each on relevance, evidence sufficiency, recency, situation fit and privacy safety. Code combines the scores and routes. A separate gate lets the agent answer general career questions from general knowledge when nothing similar is stored, but only for safe, non-personal questions.
-3. **Agent 3, mentor matching.** It combines three embedding channels (profile, career transitions, past answers), adds bonuses for matching domain, bottleneck and transition experience, relaxes its threshold and retries when fewer than three good candidates appear, and asks the LLM to pick the final three with a reason for each.
-4. **Agent 4, assetization.** After both sides consent, it judges personal context, information density, recency and confidentiality in four independent calls, records a structured reason when it rejects, and stores accepted answers with an embedding and tags.
-
-Agent details, prompts and data are documented in [M2M-mentoring-agent/README.md](M2M-mentoring-agent/README.md).
-
-Installation and usage
-----------------------
+## 🚀 Quick start
 
 Requirements: Node.js 20+, npm, Conda, Python 3.11. An OpenAI API key is needed only for the live agents.
 
@@ -98,8 +114,10 @@ The web service is at http://localhost:3000, the API docs at http://localhost:80
     cd BE && conda run -n m2m-be pytest -q && conda run -n m2m-be ruff check app tests
     cd FE && npm run lint && npm run build
 
-Evaluation
-----------
+## 📊 Evaluation
+
+> [!IMPORTANT]
+> The router went from **60.0 %** to **92.5 %** on 80 held-out questions, and it never gave a direct answer to a question that needed a mentor.
 
 Each agent makes a different kind of decision, so each was evaluated against its own failure mode rather than with one end-to-end score.
 
@@ -152,8 +170,7 @@ Matching and assetization quality depend on how many real mentors and answers th
 - Mentors are AI personas built from real answer patterns, not live mentors.
 - Agent 1's weakest field, compound-question splitting (0.29), still affects retrieval for multi-part questions.
 
-What came next
---------------
+## 🔭 What came next
 
 **Product.** The agent pipeline, first a terminal prototype, became a web service: FastAPI wraps the agents behind an adapter, and Next.js provides sign-up, profile and résumé upload, a Q&A board and the consultation chat with mentor selection. It was presented at the Demo Day and won the Excellence Award.
 
@@ -164,8 +181,7 @@ What came next
 3. Once real mentors answer, evaluate Agent 3 by whether users accept the recommended mentor and whether Agent 4's stored answers raise Agent 2's direct-answer rate over time.
 4. Extend the user base beyond students to career switchers and people returning to work, where the information gap is wider.
 
-Repository layout
------------------
+## 🗂️ Repository layout
 
 | Path | Contents |
 | --- | --- |
@@ -177,7 +193,6 @@ Repository layout
 | `docs/` | API specification, ERD, [JOURNEY.md](docs/JOURNEY.md) |
 | `overview.md` | Original proposal (English) |
 
-What I learned
---------------
+## 🧠 What I learned
 
 In an LLM service, the quality of the answer depends less on the model than on what happens before it: how the user's problem is structured, and which decision is made by the model and which by code. Measuring the router by "wrong direct answers first" also taught me that a safe system and a useful system are different targets, and that the second one only improves once the first is pinned down as a constraint.
