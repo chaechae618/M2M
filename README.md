@@ -21,6 +21,12 @@
 | Stack | Python, OpenAI GPT-4o and GPT-4.1-mini, text-embedding-3-small, FastAPI, SQLAlchemy, Next.js 16, TypeScript, Tailwind CSS |
 | Result | End-to-end web service, Demo Day Excellence Award |
 
+## 📌 Overview
+
+M2M turns a vague career worry into a question that can actually be answered, decides whether existing mentor knowledge is enough to answer it, and connects the user to a fitting AI mentor persona when it is not. Answers are stored, with consent, as reusable knowledge for the next user. It runs as a full web service: a Next.js front end, a FastAPI back end, and a four-agent pipeline in `M2M-mentoring-agent/`.
+
+The routing agent, which decides between "answer now" and "this needs a mentor", reaches **92.5 % accuracy on a held-out set of 80 questions with zero wrong direct answers**, up from 60.0 % for the first version. The project won the **Excellence Award at the 2026 AI Value Creation Club Demo Day**.
+
 ## 💡 Why this exists
 
 > 💬 *"I'm a third-year student and I don't know if data analysis is for me."*
