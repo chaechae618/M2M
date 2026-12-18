@@ -42,6 +42,7 @@ That changed the problem. The hard part is not **generating a good answer**. It 
 ## 🏗️ Architecture
 
 ```mermaid
+%%{init: {"htmlLabels": false}}%%
 flowchart TD
     U(["🙋 Student: a vague worry"]):::input --> A1["🔎 Agent 1: refine<br/>profile, target job, bottleneck"]:::ai
     A1 --> A2{"🧭 Agent 2: can we answer it?<br/>retrieve, verify, route"}:::rule
